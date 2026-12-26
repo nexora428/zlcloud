@@ -35,6 +35,12 @@ export default function LoginPage() {
         if (error) throw error
 
         if (data.session) {
+          await supabase.from('notifications').insert({
+            user_id: data.session.user.id,
+            event_type: 'login',
+            title: 'Login berhasil',
+            message: 'Akun ZLCLOUD berhasil dibuat dan sesi login dimulai.',
+          })
           router.replace('/dashboard')
           router.refresh()
           return
@@ -48,6 +54,16 @@ export default function LoginPage() {
         })
 
         if (error) throw error
+
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          await supabase.from('notifications').insert({
+            user_id: user.id,
+            event_type: 'login',
+            title: 'Login berhasil',
+            message: 'Kamu berhasil masuk ke akun ZLCLOUD.',
+          })
+        }
 
         router.replace('/dashboard')
         router.refresh()

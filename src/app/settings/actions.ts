@@ -31,6 +31,13 @@ export async function updateSettingsProfile(formData: FormData) {
     redirect('/settings?error=save_failed')
   }
 
+  await supabase.from('notifications').insert({
+    user_id: userId,
+    event_type: 'profile_updated',
+    title: 'Profil diperbarui',
+    message: 'Nama tampilan akun ZLCLOUD berhasil diperbarui.',
+  })
+
   revalidatePath('/settings')
   revalidatePath('/dashboard')
   redirect('/settings?saved=1')

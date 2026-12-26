@@ -30,11 +30,20 @@ export default function SecurityForm() {
     setLoading(true)
 
     try {
-      const { error } = await supabase.auth.updateUser({
+      const { data, error } = await supabase.auth.updateUser({
         password,
       })
 
       if (error) throw error
+
+      if (data.user) {
+        await supabase.from('notifications').insert({
+          user_id: data.user.id,
+          event_type: 'password_changed',
+          title: 'Password diperbarui',
+          message: 'Password akun ZLCLOUD berhasil diubah.',
+        })
+      }
 
       setPassword('')
       setConfirmPassword('')

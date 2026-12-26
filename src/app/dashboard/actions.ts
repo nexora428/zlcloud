@@ -6,6 +6,17 @@ import { createClient } from '@/lib/supabase/server'
 
 export async function logout() {
   const supabase = await createClient()
+  const { data } = await supabase.auth.getClaims()
+  const userId = data?.claims?.sub
+
+  if (typeof userId === 'string') {
+    await supabase.from('notifications').insert({
+      user_id: userId,
+      event_type: 'logout',
+      title: 'Logout',
+      message: 'Sesi akun ZLCLOUD telah diakhiri.',
+    })
+  }
 
   await supabase.auth.signOut({ scope: 'local' })
 
@@ -38,6 +49,13 @@ export async function updateProfile(formData: FormData) {
   if (error || !updatedProfile) {
     redirect('/dashboard?profile_error=save_failed')
   }
+
+  await supabase.from('notifications').insert({
+    user_id: userId,
+    event_type: 'profile_updated',
+    title: 'Profil diperbarui',
+    message: 'Nama tampilan akun ZLCLOUD berhasil diperbarui.',
+  })
 
   revalidatePath('/dashboard')
   redirect('/dashboard?profile=updated')

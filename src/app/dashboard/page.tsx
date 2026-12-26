@@ -20,7 +20,7 @@ async function DashboardContent() {
   const email =
     typeof claims.email === 'string' ? claims.email : 'User'
 
-  const [profileResult, machinesResult] = await Promise.all([
+  const [profileResult, machinesResult, notificationsResult] = await Promise.all([
     supabase
       .from('profiles')
       .select('display_name, avatar_url, created_at')
@@ -34,10 +34,17 @@ async function DashboardContent() {
       )
       .eq('user_id', userId)
       .order('created_at', { ascending: false }),
+
+    supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .is('read_at', null),
   ])
 
   const profile = profileResult.data
   const machines = machinesResult.data ?? []
+  const unreadNotifications = notificationsResult.count ?? 0
   const activeMachines = machines.filter(
     (machine) => machine.status === 'running'
   ).length
@@ -52,11 +59,24 @@ async function DashboardContent() {
             <span className="text-emerald-400">ZL</span>CLOUD
           </Link>
 
-          <form action={logout}>
-            <button className="rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300 transition hover:border-red-400/40 hover:text-red-300">
-              Sign out
-            </button>
-          </form>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/activity"
+              className="relative rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300 transition hover:border-emerald-400/40 hover:text-emerald-300"
+            >
+              Activity
+              {unreadNotifications > 0 && (
+                <span className="ml-2 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-bold text-black">
+                  {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                </span>
+              )}
+            </Link>
+            <form action={logout}>
+              <button className="rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300 transition hover:border-red-400/40 hover:text-red-300">
+                Sign out
+              </button>
+            </form>
+          </div>
         </header>
 
         <section className="py-12">
