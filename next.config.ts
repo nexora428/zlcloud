@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+  serverActions: {
+    allowedOrigins: [
+      "localhost:3000",
+      "fuzzy-space-capybara-wvqvr9jv5qqjf9w6q-3000.app.github.dev",
+    ],
+  },
+},
   turbopack: {
     rules: {
       "*.css": {
